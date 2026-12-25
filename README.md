@@ -13,7 +13,7 @@
 
 atshift Feed Builder solves a common problem on WordPress sites that rely heavily on custom fields: standard feeds cannot always include the information readers and external services need. It creates safe, purpose-specific RSS 2.0 and JSON Feed 1.1 feeds, works as a standalone plugin, and can discover field definitions from supported custom field plugins when they are active.
 
-The current stable release is version 1.0.2. Review every mapping on a staging site before publishing a new feed in production.
+Review every mapping on a staging site before publishing a new feed in production.
 
 ## Features
 
@@ -29,6 +29,7 @@ The current stable release is version 1.0.2. Review every mapping on a staging s
 - Define a fallback source for the main image
 - Preview the first real feed item before saving
 - Inspect and copy the generated XML or JSON
+- Use an authenticated MCP client to configure and preview feeds and save new drafts
 - Publish ETag and Last-Modified headers with generation-checked anonymous feed caches
 
 ## Requirements
@@ -122,11 +123,50 @@ Adapters that accept a manually entered field name can implement `Atshift_Feed_B
 
 Supported field types are `string`, `number`, `boolean`, `url`, `image`, `html`, and `list`.
 
+## MCP Configuration
+
+MCP support is available in Feed Builder 1.1.0 and requires WordPress 6.9 or later and the [WordPress MCP Adapter](https://wordpress.org/plugins/mcp-adapter/). In WordPress, open **atshift Feed Builder > MCP access** and enable read/preview or draft creation. Connect your client to `/wp-json/mcp/mcp-adapter-default-server` using the adapter's authenticated connection setup. The WordPress account must have the `manage_atshift_feeds` capability.
+
+Use the adapter's discover, get-ability-info, and execute tools with these ability names:
+
+| Ability | Action |
+| --- | --- |
+| `atshift-feed-builder/get-feed-schema` | Get RSS or JSON Feed fields, mapping sources, public post types, taxonomies, and RSS destinations. |
+| `atshift-feed-builder/list-feeds` and `atshift-feed-builder/get-feed` | Read existing feeds and reuse their configuration as a starting point. |
+| `atshift-feed-builder/search-filters` | Look up author and term IDs. |
+| `atshift-feed-builder/preview-feed` | Preview one matching public item and inspect the generated XML or JSON. |
+| `atshift-feed-builder/save-draft` | Create a new unpublished feed and get the edit link. Review and publish it in WordPress. |
+
+For example, pass the following parameters to `preview-feed` or `save-draft`. Use source IDs returned by the schema, or enter `adapter-id:field-name` for a supported manual-key adapter. You can use a custom feed or standard RSS replacement as a starting point for a new draft. Review any rejected mappings in the WordPress editor.
+
+```json
+{
+  "configuration": {
+    "format": "json",
+    "title": "News feed",
+    "slug": "news",
+    "settings": {
+      "post_types": ["post"],
+      "item_limit": 20
+    },
+    "mappings": {
+      "feed_title": {"source": "site:post_type_and_name"},
+      "item_summary": {"source": "postmeta:public_summary"}
+    }
+  }
+}
+```
+
+Use `format: "rss"`, `publication_mode: "standard"`, and a `standard_target` returned by the schema to draft a replacement for a standard RSS feed. Supply a `term_id` alongside `configuration` when previewing a standard taxonomy feed. WordPress applies the replacement when you publish the draft.
+
+Field plugins supply values through Feed Builder's source adapters. ACF, Pods, and other supported sources can be used in the feed without their own MCP integration. MCP access is disabled by default, and adapter fields marked as sensitive are excluded from MCP mapping.
+
 ## Related Projects
 
-- [atshift Fields](https://wordpress.org/plugins/atshift-fields-maintenance-for-custom-field-suite/) structures fields for posts and custom post types.
+- [atshift Fields](https://wordpress.org/plugins/atshift-fields-maintenance-for-custom-field-suite/) structures fields for posts and custom post types. Fields 3.1.0 and later support [optional MCP editing for permitted fields and repeatable groups](https://plugins.at-shift.net/en/fields/ai/).
 - [atshift User Profile Fields](https://wordpress.org/plugins/atshift-user-profile-fields/) creates and organizes WordPress user profile fields.
 - [atshift Freeform Login](https://wordpress.org/plugins/atshift-freeform-login/) designs the WordPress login screen and provides a matching login form shortcode.
+- [atshift Members](https://wordpress.org/plugins/atshift-members/) provides member registration, account management, and protected content.
 - [KOTOTSUGI](https://wordpress.org/plugins/kototsugi/) turns Markdown drafts from AI and other writing tools into editable WordPress blocks and provides a focused Quick Post workflow.
 
 ## Reporting Issues

@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: atshift Feed Builder 1.0.2\n"
+"Project-Id-Version: atshift Feed Builder 1.1.0\n"
 "Report-Msgid-Bugs-To: https://upf.at-shift.net/en/feed-builder/\n"
 "POT-Creation-Date: 2026-08-18T01:35:55+00:00\n"
 "PO-Revision-Date: 2026-08-24 14:45+0900\n"
@@ -1105,3 +1105,75 @@ msgstr "URL peninjau / penyelia"
 #: includes/class-atshift-feed-builder-schema.php:147
 msgid "Public profile or website for the reviewer."
 msgstr "Profil atau situs web publik peninjau."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Activate the WordPress MCP Adapter to connect an MCP client."
+msgstr "Aktifkan WordPress MCP Adapter untuk menghubungkan klien MCP."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "MCP access"
+msgstr "Akses MCP"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read and preview feeds"
+msgstr "Baca dan pratinjau feed"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read, preview, and create feed drafts"
+msgstr "Baca dan pratinjau feed serta buat draf"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Related atshift plugins"
+msgstr "Plugin atshift terkait"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Organize custom fields for posts and use their values in feeds."
+msgstr "Tata bidang khusus untuk pos dan gunakan nilainya dalam feed."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add profile fields and map selected author details to feed items."
+msgstr "Tambahkan bidang profil dan petakan informasi penulis pilihan ke item feed."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Customize the WordPress login screen and enable passkey sign-in."
+msgstr "Sesuaikan layar masuk WordPress dan aktifkan masuk dengan passkey."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add user classifications, profile directories, and CSV tools."
+msgstr "Tambahkan klasifikasi pengguna, direktori profil, dan alat CSV."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add video backgrounds, custom logos, and more layout controls."
+msgstr "Tambahkan latar video, logo khusus, dan lebih banyak pengaturan tata letak."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use an MCP client to configure and preview feeds, then save the configuration as a draft."
+msgstr "Atur dan pratinjau feed di klien MCP, lalu simpan konfigurasinya sebagai draf."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Requires WordPress 6.9 or later and the WordPress MCP Adapter."
+msgstr "Memerlukan WordPress 6.9 atau lebih baru dan WordPress MCP Adapter."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Open MCP settings"
+msgstr "Buka pengaturan MCP"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Pro 1.4.0 or later, use MCP to search and count users by selected fields created in the free version and propose profile changes for administrator approval."
+msgstr "Dengan Pro 1.4.0 atau yang lebih baru, gunakan MCP untuk mencari dan menghitung pengguna berdasarkan bidang terpilih dari versi gratis serta mengusulkan perubahan profil untuk disetujui administrator."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Build a membership site with registration, member accounts, and protected content."
+msgstr "Buat situs keanggotaan dengan pendaftaran, akun anggota, serta konten terlindungi."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add approval workflows and scheduled announcements."
+msgstr "Tambahkan alur persetujuan dan pengumuman terjadwal."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use MCP to check membership status and request changes for human approval."
+msgstr "Gunakan MCP untuk memeriksa status keanggotaan dan mengajukan perubahan yang memerlukan persetujuan petugas."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Fields 3.1.0 or later, use MCP to read and edit permitted custom fields, including repeatable groups."
+msgstr "Dengan Fields 3.1.0 atau yang lebih baru, gunakan MCP untuk membaca dan mengedit bidang khusus yang diizinkan, termasuk grup berulang."

@@ -4,7 +4,7 @@ Tags: rss, json feed, custom fields, structured data, ai
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,9 +12,9 @@ Build safe, purpose-specific RSS and JSON feeds for WordPress sites that rely on
 
 == Description ==
 
-atshift Feed Builder creates purpose-specific public feeds from structured information stored in WordPress.
+Refine existing WordPress RSS URLs without changing their public addresses, or create purpose-specific RSS 2.0 and JSON Feed 1.1 endpoints. Filter entries by post type, author, public taxonomy, and custom-field conditions, then map only approved WordPress values, fixed values, or fields supplied by supported plugins such as atshift Fields and User Profile Fields.
 
-The first release includes:
+Key features include:
 
 * Multiple feed configurations.
 * Separate creation flows for replacing a WordPress standard RSS feed or adding a custom RSS 2.0 or JSON Feed 1.1 feed.
@@ -27,6 +27,7 @@ The first release includes:
 * Independent publisher, article-author, primary-source, and reviewer mappings.
 * Main image fallback mapping when the primary image source is empty.
 * A reader-first preview of the first real item in the current feed order, with matching XML or JSON source in a secondary tab.
+* Optional MCP access for configuring and previewing feeds and creating new drafts.
 * Personal-information warnings and hard exclusion of authentication and permission data.
 * Stable item IDs, ETag, Last-Modified, and response caching.
 * Existing WordPress feed URLs remain unchanged when their RSS output is replaced.
@@ -95,6 +96,12 @@ Adapters must expose only values intended for public feeds and must validate man
 
 See the [adapter contract](https://github.com/at-shift/atshift-feed-builder/blob/main/includes/interface-atshift-feed-builder-source-adapter.php) and [bundled adapter examples](https://github.com/at-shift/atshift-feed-builder/tree/main/includes/adapters) for the complete API.
 
+= MCP configuration =
+
+MCP support is available in Feed Builder 1.1.0. On WordPress 6.9 or later, activate the [WordPress MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) and open **atshift Feed Builder > MCP access**. Choose read and preview access or allow creation of feed drafts. Access is disabled by default and requires an authenticated account with the `manage_atshift_feeds` capability.
+
+MCP clients can discover RSS and JSON Feed schemas, find filter options, read saved configurations, preview the first matching item, and save a new draft. Open the returned edit link to review and publish it in WordPress. Value sources use Feed Builder's existing adapters, including atshift Fields, User Profile Fields, ACF, and Pods.
+
 == Links ==
 
 * Official website: [plugins.at-shift.net/en/feed-builder](https://plugins.at-shift.net/en/feed-builder/)
@@ -129,11 +136,19 @@ atshift Fields and atshift User Profile Fields are optional. When they are activ
 == Related Projects ==
 
 * [atshift User Profile Fields](https://wordpress.org/plugins/atshift-user-profile-fields/) - create and manage structured custom fields for WordPress users.
-* [at-shift Fields](https://wordpress.org/plugins/atshift-fields-maintenance-for-custom-field-suite/) - arrange custom fields for posts and public custom post types with a field-building interface.
+* [atshift Fields](https://wordpress.org/plugins/atshift-fields-maintenance-for-custom-field-suite/) - arrange custom fields for posts and public custom post types. Fields 3.1.0 and later support [optional MCP editing for permitted fields and repeatable groups](https://plugins.at-shift.net/en/fields/ai/).
 * [atshift Freeform Login](https://wordpress.org/plugins/atshift-freeform-login/) - add passkey login, customize the WordPress login screen, and place login controls with shortcodes.
+* [atshift Members](https://wordpress.org/plugins/atshift-members/) - manage registration, member accounts, and protected content.
 * [KOTOTSUGI](https://wordpress.org/plugins/kototsugi/) - turn Markdown drafts into editable WordPress blocks and provide a focused Quick Post workflow.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* Added optional MCP configuration and previews for RSS and JSON Feed, with existing feed configuration lookup, filtering, and mapping through supported source adapters.
+* Added permission controls for read and preview access and for creating new feed drafts. Publish drafts from the WordPress editor.
+* Added links to MCP settings and related atshift plugins on the feed list, with translations for all 15 bundled locales.
+* Preserved public feed delivery when an unpublished draft uses the same slug.
 
 = 1.0.3 =
 

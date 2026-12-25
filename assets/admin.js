@@ -1,6 +1,13 @@
 (function () {
 	'use strict';
 
+	var listResources = document.getElementById('atfb-list-resources');
+	var feedList = document.querySelector('#wpbody-content > .wrap');
+	if (listResources && feedList) {
+		feedList.appendChild(listResources);
+		listResources.hidden = false;
+	}
+
 	function closeHelpTooltips(except) {
 		document.querySelectorAll('.atfb-help-tooltip.is-open').forEach(function (tooltip) {
 			if (tooltip === except) {

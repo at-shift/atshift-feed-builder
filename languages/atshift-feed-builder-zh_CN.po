@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: atshift Feed Builder 1.0.2\n"
+"Project-Id-Version: atshift Feed Builder 1.1.0\n"
 "Report-Msgid-Bugs-To: https://upf.at-shift.net/en/feed-builder/\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1163,3 +1163,75 @@ msgstr "审核人/监督人 URL"
 #: includes/class-atshift-feed-builder-schema.php:147
 msgid "Public profile or website for the reviewer."
 msgstr "审核人的公开个人资料或网站。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Activate the WordPress MCP Adapter to connect an MCP client."
+msgstr "启用 WordPress MCP Adapter 以连接 MCP 客户端。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "MCP access"
+msgstr "MCP 访问权限"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read and preview feeds"
+msgstr "读取和预览订阅源"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read, preview, and create feed drafts"
+msgstr "读取和预览订阅源，并创建草稿"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Related atshift plugins"
+msgstr "atshift 相关插件"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Organize custom fields for posts and use their values in feeds."
+msgstr "整理文章的自定义字段，并在订阅源中使用字段值。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add profile fields and map selected author details to feed items."
+msgstr "添加个人资料字段，将选定的作者信息映射到订阅源条目。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Customize the WordPress login screen and enable passkey sign-in."
+msgstr "自定义 WordPress 登录页面，并启用通行密钥登录。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add user classifications, profile directories, and CSV tools."
+msgstr "添加用户分类、个人资料目录和 CSV 工具。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add video backgrounds, custom logos, and more layout controls."
+msgstr "添加视频背景、自定义徽标及更多布局设置。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use an MCP client to configure and preview feeds, then save the configuration as a draft."
+msgstr "使用 MCP 客户端配置和预览订阅源，然后将配置保存为草稿。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Requires WordPress 6.9 or later and the WordPress MCP Adapter."
+msgstr "需要 WordPress 6.9 或更高版本以及 WordPress MCP Adapter。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Open MCP settings"
+msgstr "打开 MCP 设置"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Pro 1.4.0 or later, use MCP to search and count users by selected fields created in the free version and propose profile changes for administrator approval."
+msgstr "Pro 1.4.0 或更高版本可通过 MCP 按免费版中创建并选定的字段搜索和统计用户，也可以提出个人资料修改建议，由管理员审批。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Build a membership site with registration, member accounts, and protected content."
+msgstr "创建支持会员注册、账号管理和受保护内容的会员网站。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add approval workflows and scheduled announcements."
+msgstr "添加审批流程和定时公告。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use MCP to check membership status and request changes for human approval."
+msgstr "通过 MCP 查看会员状态，并提交需要人工审批的变更请求。"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Fields 3.1.0 or later, use MCP to read and edit permitted custom fields, including repeatable groups."
+msgstr "从 Fields 3.1.0 起，可以通过 MCP 读取和编辑获准访问的自定义字段，包括可重复的字段组。"

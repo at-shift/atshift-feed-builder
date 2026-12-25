@@ -2,6 +2,56 @@
 	max-width: 960px;
 }
 
+.atfb-list-resources {
+	margin-top: 28px;
+	padding-top: 16px;
+	border-top: 1px solid #c3c4c7;
+}
+
+.atfb-list-resources section + section {
+	margin-top: 20px;
+}
+
+.atfb-list-resources h2 {
+	margin: 0 0 12px;
+	font-size: 14px;
+}
+
+.atfb-list-resources p {
+	margin: 4px 0;
+	color: #50575e;
+}
+
+.atfb-list-resources dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px 24px;
+	margin: 0;
+}
+
+.atfb-list-resources dt {
+	font-weight: 600;
+}
+
+.atfb-list-resources dd {
+	margin: 4px 0 0;
+	color: #50575e;
+}
+
+.atfb-list-resources dt,
+.atfb-list-resources dd {
+	overflow-wrap: anywhere;
+}
+
+.atfb-related-pro {
+	display: block;
+	margin-top: 6px;
+}
+
+.atfb-related-pro a {
+	display: block;
+}
+
 .atfb-create-section {
 	margin-top: 26px;
 }
@@ -1015,6 +1065,7 @@ a.atfb-reader-feed-title:hover {
 }
 
 @media (max-width: 782px) {
+	.atfb-list-resources dl,
 	.atfb-standard-create,
 	.atfb-publication-options,
 	.atfb-format-grid,

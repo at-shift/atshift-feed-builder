@@ -85,6 +85,9 @@ class Atshift_Feed_Builder_Plugin {
 		if ( is_admin() ) {
 			new Atshift_Feed_Builder_Admin( $this->adapters );
 		}
+		if ( function_exists( 'wp_register_ability' ) ) {
+			new Atshift_Feed_Builder_MCP( $this->adapters );
+		}
 	}
 
 	/**
@@ -284,10 +287,20 @@ class Atshift_Feed_Builder_Plugin {
 			$this->send_not_found();
 		}
 
-		$feed = get_page_by_path( $slug, OBJECT, self::POST_TYPE );
-		if ( ! $feed || 'publish' !== $feed->post_status ) {
+		// A draft may share a requested slug with a published feed.
+		$feeds = get_posts(
+			array(
+				'name'           => $slug,
+				'post_type'      => self::POST_TYPE,
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'no_found_rows'  => true,
+			)
+		);
+		if ( empty( $feeds ) ) {
 			$this->send_not_found();
 		}
+		$feed = $feeds[0];
 
 		if ( $format !== self::get_feed_format( $feed->ID ) ) {
 			$this->send_not_found();

@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: atshift Feed Builder 1.0.2\n"
+"Project-Id-Version: atshift Feed Builder 1.1.0\n"
 "Report-Msgid-Bugs-To: https://upf.at-shift.net/en/feed-builder/\n"
 "Last-Translator: atshift translation team\n"
 "Language-Team: German\n"
@@ -1163,3 +1163,75 @@ msgstr "URL des Prüfers / Verantwortlichen"
 #: includes/class-atshift-feed-builder-schema.php:147
 msgid "Public profile or website for the reviewer."
 msgstr "Öffentliches Profil oder Website des Prüfers."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Activate the WordPress MCP Adapter to connect an MCP client."
+msgstr "Aktivieren Sie WordPress MCP Adapter, um einen MCP-Client zu verbinden."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "MCP access"
+msgstr "MCP-Zugriff"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read and preview feeds"
+msgstr "Feeds lesen und in der Vorschau ansehen"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Read, preview, and create feed drafts"
+msgstr "Feeds lesen, in der Vorschau ansehen und Entwürfe erstellen"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Related atshift plugins"
+msgstr "Verwandte atshift-Plugins"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Organize custom fields for posts and use their values in feeds."
+msgstr "Organisieren Sie individuelle Felder für Beiträge und verwenden Sie deren Werte in Feeds."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add profile fields and map selected author details to feed items."
+msgstr "Fügen Sie Profilfelder hinzu und weisen Sie ausgewählte Autoreninformationen den Feed-Einträgen zu."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Customize the WordPress login screen and enable passkey sign-in."
+msgstr "Passen Sie die WordPress-Anmeldeseite an und aktivieren Sie die Anmeldung mit Passkeys."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add user classifications, profile directories, and CSV tools."
+msgstr "Ergänzen Sie Benutzerklassifizierungen, Profilverzeichnisse und CSV-Werkzeuge."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add video backgrounds, custom logos, and more layout controls."
+msgstr "Fügen Sie Videohintergründe, eigene Logos und zusätzliche Layout-Einstellungen hinzu."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use an MCP client to configure and preview feeds, then save the configuration as a draft."
+msgstr "Konfigurieren Sie Feeds mit einem MCP-Client, zeigen Sie eine Vorschau an und speichern Sie die Konfiguration als Entwurf."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Requires WordPress 6.9 or later and the WordPress MCP Adapter."
+msgstr "Erfordert WordPress 6.9 oder höher und den WordPress MCP Adapter."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Open MCP settings"
+msgstr "MCP-Einstellungen öffnen"
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Pro 1.4.0 or later, use MCP to search and count users by selected fields created in the free version and propose profile changes for administrator approval."
+msgstr "Mit Pro 1.4.0 oder höher können Sie per MCP anhand ausgewählter Felder aus der kostenlosen Version Benutzer suchen und zählen sowie Profiländerungen zur Genehmigung vorschlagen."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Build a membership site with registration, member accounts, and protected content."
+msgstr "Erstellen Sie eine Mitgliederwebsite mit Registrierung, Mitgliedskonten und geschützten Inhalten."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Add approval workflows and scheduled announcements."
+msgstr "Ergänzen Sie Freigabeprozesse und geplante Mitteilungen."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "Use MCP to check membership status and request changes for human approval."
+msgstr "Prüfen Sie den Mitgliedsstatus per MCP und reichen Sie Änderungen zur manuellen Freigabe ein."
+
+#: includes/class-atshift-feed-builder-admin.php
+msgid "With Fields 3.1.0 or later, use MCP to read and edit permitted custom fields, including repeatable groups."
+msgstr "Mit Fields 3.1.0 oder höher können Sie freigegebene individuelle Felder und wiederholbare Gruppen per MCP lesen und bearbeiten."

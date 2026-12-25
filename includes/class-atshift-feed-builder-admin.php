@@ -13,11 +13,15 @@ class Atshift_Feed_Builder_Admin {
 	/** @var array<string,Atshift_Feed_Builder_Source_Adapter> */
 	private $adapters;
 
+	/** @var Atshift_Feed_Builder_Configuration */
+	private $configuration;
+
 	/** @var bool */
 	private $saving = false;
 
 	public function __construct( $adapters ) {
-		$this->adapters = $adapters;
+		$this->adapters      = $adapters;
+		$this->configuration = new Atshift_Feed_Builder_Configuration( $adapters );
 
 		add_action( 'add_meta_boxes_' . Atshift_Feed_Builder_Plugin::POST_TYPE, array( $this, 'add_meta_boxes' ), 10, 1 );
 		add_action( 'save_post_' . Atshift_Feed_Builder_Plugin::POST_TYPE, array( $this, 'save_feed' ), 10, 2 );
@@ -27,9 +31,149 @@ class Atshift_Feed_Builder_Admin {
 		add_action( 'wp_ajax_atfb_preview_feed', array( $this, 'preview_feed' ) );
 		add_action( 'load-post-new.php', array( $this, 'redirect_default_add_new' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_footer', array( $this, 'render_related_plugins' ) );
 		add_filter( 'manage_' . Atshift_Feed_Builder_Plugin::POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
 		add_action( 'manage_' . Atshift_Feed_Builder_Plugin::POST_TYPE . '_posts_custom_column', array( $this, 'column_content' ), 10, 2 );
 		add_filter( 'enter_title_here', array( $this, 'title_placeholder' ), 10, 2 );
+
+		if ( function_exists( 'wp_register_ability' ) ) {
+			add_action( 'admin_menu', array( $this, 'add_mcp_settings_page' ), 30 );
+			add_action( 'admin_post_atfb_save_mcp_access', array( $this, 'save_mcp_access' ) );
+		}
+	}
+
+	/**
+	 * Show links beneath the feed list for site administrators.
+	 */
+	public function render_related_plugins() {
+		$screen = get_current_screen();
+		if ( ! $screen || 'edit' !== $screen->base || Atshift_Feed_Builder_Plugin::POST_TYPE !== $screen->post_type || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$base_url = 'https://plugins.at-shift.net/' . ( 0 === strpos( get_user_locale(), 'ja' ) ? '' : 'en/' );
+		$products = array(
+			'fields'              => array(
+				'atshift Fields',
+				__( 'Organize custom fields for posts and use their values in feeds.', 'atshift-feed-builder' ),
+				__( 'With Fields 3.1.0 or later, use MCP to read and edit permitted custom fields, including repeatable groups.', 'atshift-feed-builder' ),
+			),
+			'user-profile-fields' => array( 'atshift User Profile Fields', __( 'Add profile fields and map selected author details to feed items.', 'atshift-feed-builder' ) ),
+			'freeform-login'      => array( 'atshift Freeform Login', __( 'Customize the WordPress login screen and enable passkey sign-in.', 'atshift-feed-builder' ) ),
+			'members'             => array( 'atshift Members', __( 'Build a membership site with registration, member accounts, and protected content.', 'atshift-feed-builder' ) ),
+		);
+		$pro = array(
+			'user-profile-fields' => array(
+				'name'        => 'User Profile Fields Pro',
+				'path'        => 'user-profile-fields/pro/',
+				'description' => __( 'Add user classifications, profile directories, and CSV tools.', 'atshift-feed-builder' ),
+				'mcp'         => __( 'With Pro 1.4.0 or later, use MCP to search and count users by selected fields created in the free version and propose profile changes for administrator approval.', 'atshift-feed-builder' ),
+			),
+			'freeform-login'      => array(
+				'name'        => 'Freeform Login Pro',
+				'path'        => 'freeform-login/#pricing',
+				'description' => __( 'Add video backgrounds, custom logos, and more layout controls.', 'atshift-feed-builder' ),
+			),
+			'members'             => array(
+				'name'        => 'Members Pro',
+				'path'        => 'members/pro/',
+				'description' => __( 'Add approval workflows and scheduled announcements.', 'atshift-feed-builder' ),
+				'mcp'         => __( 'Use MCP to check membership status and request changes for human approval.', 'atshift-feed-builder' ),
+			),
+		);
+		?>
+		<div id="atfb-list-resources" class="atfb-list-resources" hidden>
+			<?php if ( function_exists( 'wp_register_ability' ) ) : ?>
+				<section aria-labelledby="atfb-list-mcp-heading">
+					<h2 id="atfb-list-mcp-heading"><?php esc_html_e( 'MCP access', 'atshift-feed-builder' ); ?></h2>
+					<p><?php esc_html_e( 'Use an MCP client to configure and preview feeds, then save the configuration as a draft.', 'atshift-feed-builder' ); ?></p>
+					<p><?php esc_html_e( 'Requires WordPress 6.9 or later and the WordPress MCP Adapter.', 'atshift-feed-builder' ); ?>
+						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . Atshift_Feed_Builder_Plugin::POST_TYPE . '&page=atfb-mcp' ) ); ?>"><?php esc_html_e( 'Open MCP settings', 'atshift-feed-builder' ); ?></a>
+					</p>
+				</section>
+			<?php endif; ?>
+			<section aria-labelledby="atfb-related-heading">
+				<h2 id="atfb-related-heading"><?php esc_html_e( 'Related atshift plugins', 'atshift-feed-builder' ); ?></h2>
+				<dl>
+					<?php foreach ( $products as $slug => $product ) : ?>
+						<div>
+							<dt><a href="<?php echo esc_url( $base_url . $slug . '/' ); ?>"><?php echo esc_html( $product[0] ); ?></a></dt>
+							<dd>
+								<?php echo esc_html( $product[1] ); ?>
+								<?php if ( isset( $product[2] ) ) : ?>
+									<br><?php echo esc_html( $product[2] ); ?>
+								<?php endif; ?>
+								<?php if ( isset( $pro[ $slug ] ) ) : ?>
+									<span class="atfb-related-pro">
+										<a href="<?php echo esc_url( $base_url . $pro[ $slug ]['path'] ); ?>"><?php echo esc_html( $pro[ $slug ]['name'] ); ?></a>
+										<?php echo esc_html( $pro[ $slug ]['description'] ); ?>
+										<?php if ( isset( $pro[ $slug ]['mcp'] ) ) : ?>
+											<?php echo esc_html( $pro[ $slug ]['mcp'] ); ?>
+										<?php endif; ?>
+									</span>
+								<?php endif; ?>
+							</dd>
+						</div>
+					<?php endforeach; ?>
+				</dl>
+			</section>
+		</div>
+		<?php
+	}
+
+	public function add_mcp_settings_page() {
+		add_submenu_page(
+			'edit.php?post_type=' . Atshift_Feed_Builder_Plugin::POST_TYPE,
+			__( 'MCP access', 'atshift-feed-builder' ),
+			__( 'MCP access', 'atshift-feed-builder' ),
+			'manage_options',
+			'atfb-mcp',
+			array( $this, 'render_mcp_settings' )
+		);
+	}
+
+	public function render_mcp_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$mode = Atshift_Feed_Builder_MCP::access_mode();
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'MCP access', 'atshift-feed-builder' ); ?></h1>
+			<?php if ( ! class_exists( '\WP\MCP\Core\McpAdapter' ) ) : ?>
+				<div class="notice notice-warning inline">
+					<p><?php esc_html_e( 'Activate the WordPress MCP Adapter to connect an MCP client.', 'atshift-feed-builder' ); ?></p>
+				</div>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="atfb_save_mcp_access">
+				<?php wp_nonce_field( 'atfb_save_mcp_access' ); ?>
+				<fieldset>
+					<legend class="screen-reader-text"><?php esc_html_e( 'MCP access', 'atshift-feed-builder' ); ?></legend>
+					<p><label><input type="radio" name="atfb_mcp_mode" value="off" <?php checked( 'off', $mode ); ?>> <?php esc_html_e( 'Disabled', 'atshift-feed-builder' ); ?></label></p>
+					<p><label><input type="radio" name="atfb_mcp_mode" value="read" <?php checked( 'read', $mode ); ?>> <?php esc_html_e( 'Read and preview feeds', 'atshift-feed-builder' ); ?></label></p>
+					<p><label><input type="radio" name="atfb_mcp_mode" value="drafts" <?php checked( 'drafts', $mode ); ?>> <?php esc_html_e( 'Read, preview, and create feed drafts', 'atshift-feed-builder' ); ?></label></p>
+				</fieldset>
+				<?php submit_button(); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	public function save_mcp_access() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'atfb_save_mcp_access' );
+		$mode = isset( $_POST['atfb_mcp_mode'] ) && is_string( $_POST['atfb_mcp_mode'] ) ? sanitize_key( wp_unslash( $_POST['atfb_mcp_mode'] ) ) : '';
+		if ( ! in_array( $mode, array( 'off', 'read', 'drafts' ), true ) ) {
+			wp_die( '', '', array( 'response' => 400 ) );
+		}
+
+		update_option( Atshift_Feed_Builder_MCP::OPTION, $mode, false );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . Atshift_Feed_Builder_Plugin::POST_TYPE . '&page=atfb-mcp' ) );
+		exit;
 	}
 
 	public function add_new_feed_page() {
@@ -515,20 +659,20 @@ class Atshift_Feed_Builder_Admin {
 	private function render_source_select( $key, $field, $mapping, $mapping_name = 'source' ) {
 		$selected         = $mapping[ $mapping_name ];
 		$selected_kind    = $this->get_source_kind( $selected );
-		$standard_options = $this->get_standard_source_options( $field );
+		$standard_options = $this->configuration->get_standard_source_options( $field );
 		$adapter_options  = array();
 		$manual_options   = array();
 
 		foreach ( $this->adapters as $adapter ) {
-			if ( ! in_array( $adapter->get_id(), $field['adapters'], true ) || ! $this->is_adapter_available( $adapter ) ) {
+			if ( ! in_array( $adapter->get_id(), $field['adapters'], true ) || ! $this->configuration->is_adapter_available( $adapter ) ) {
 				continue;
 			}
-			if ( $this->is_manual_adapter( $adapter->get_id() ) ) {
-				$manual_options[ $adapter->get_id() ] = $this->get_adapter_label( $adapter );
+			if ( $this->configuration->is_manual_adapter( $adapter->get_id() ) ) {
+				$manual_options[ $adapter->get_id() ] = $this->configuration->get_adapter_label( $adapter );
 				continue;
 			}
 
-			$options = $this->get_adapter_field_options( $adapter, $field );
+			$options = $this->configuration->get_adapter_field_options( $adapter, $field );
 			if ( ! empty( $options ) ) {
 				$adapter_options[ $adapter->get_id() ] = $options;
 			}
@@ -550,7 +694,7 @@ class Atshift_Feed_Builder_Admin {
 			<?php if ( ! empty( $adapter_options ) || ! empty( $manual_options ) ) : ?>
 				<optgroup label="<?php esc_attr_e( 'Custom values', 'atshift-feed-builder' ); ?>">
 					<?php foreach ( $adapter_options as $adapter_id => $options ) : ?>
-						<option value="adapter:<?php echo esc_attr( $adapter_id ); ?>" <?php selected( 'adapter:' . $adapter_id, $selected_kind ); ?>><?php echo esc_html( $this->get_adapter_label( $this->adapters[ $adapter_id ] ) ); ?></option>
+						<option value="adapter:<?php echo esc_attr( $adapter_id ); ?>" <?php selected( 'adapter:' . $adapter_id, $selected_kind ); ?>><?php echo esc_html( $this->configuration->get_adapter_label( $this->adapters[ $adapter_id ] ) ); ?></option>
 					<?php endforeach; ?>
 					<?php foreach ( $manual_options as $adapter_id => $adapter_label ) : ?>
 						<option value="<?php echo esc_attr( $adapter_id ); ?>" <?php selected( $adapter_id, $selected_kind ); ?>><?php echo esc_html( $adapter_label ); ?></option>
@@ -570,7 +714,7 @@ class Atshift_Feed_Builder_Admin {
 
 		<?php foreach ( $adapter_options as $adapter_id => $options ) : ?>
 			<div class="atfb-source-detail" data-source-kind="adapter:<?php echo esc_attr( $adapter_id ); ?>" hidden>
-				<label><?php echo esc_html( $this->get_adapter_label( $this->adapters[ $adapter_id ] ) ); ?></label>
+				<label><?php echo esc_html( $this->configuration->get_adapter_label( $this->adapters[ $adapter_id ] ) ); ?></label>
 				<select class="atfb-adapter-field">
 					<?php foreach ( $options as $value => $label ) : ?>
 						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, $selected ); ?>><?php echo esc_html( $label ); ?></option>
@@ -597,88 +741,17 @@ class Atshift_Feed_Builder_Admin {
 		<?php
 	}
 
-	private function get_standard_source_options( $field ) {
-		$labels = array(
-			'site:name'               => __( 'Site name', 'atshift-feed-builder' ),
-			'site:post_type_and_name' => __( 'Post type name + site name', 'atshift-feed-builder' ),
-			'site:description'        => __( 'Site tagline', 'atshift-feed-builder' ),
-			'site:url'                => __( 'Site URL', 'atshift-feed-builder' ),
-			'site:language'           => __( 'Site language', 'atshift-feed-builder' ),
-			'site:icon'               => __( 'Site icon URL', 'atshift-feed-builder' ),
-			'post:title'              => __( 'Post title', 'atshift-feed-builder' ),
-			'post:url'                => __( 'Post permalink', 'atshift-feed-builder' ),
-			'post:stable_id'          => __( 'Stable post ID', 'atshift-feed-builder' ),
-			'post:excerpt'            => __( 'Post excerpt (generated from content if empty)', 'atshift-feed-builder' ),
-			'post:content_html'       => __( 'Post content (HTML)', 'atshift-feed-builder' ),
-			'post:published'          => __( 'Published date', 'atshift-feed-builder' ),
-			'post:modified'           => __( 'Modified date', 'atshift-feed-builder' ),
-			'post:featured_image'     => __( 'Featured image URL', 'atshift-feed-builder' ),
-			'post:terms'              => __( 'All public taxonomy terms', 'atshift-feed-builder' ),
-			'post:categories'         => __( 'Categories only', 'atshift-feed-builder' ),
-			'post:tags'               => __( 'Tags only', 'atshift-feed-builder' ),
-			'post:custom_terms'       => __( 'Public custom taxonomy terms only', 'atshift-feed-builder' ),
-			'author:name'             => __( 'Display name', 'atshift-feed-builder' ),
-			'author:url'              => __( 'Author archive URL', 'atshift-feed-builder' ),
-			'author:avatar'           => __( 'Avatar URL', 'atshift-feed-builder' ),
-		);
-		$options = array();
-
-		foreach ( $field['sources'] as $source ) {
-			if ( isset( $labels[ $source ] ) ) {
-				$options[ $source ] = $labels[ $source ];
-			}
-		}
-
-		return $options;
-	}
-
-	private function get_adapter_field_options( $adapter, $field ) {
-		$options = array();
-		try {
-			$definitions = (array) $adapter->get_fields();
-		} catch ( Throwable $error ) {
-			$definitions = array();
-		}
-
-		foreach ( $definitions as $definition ) {
-			if ( ! is_array( $definition ) || empty( $definition['id'] ) || empty( $definition['label'] ) || empty( $definition['type'] ) || ! is_scalar( $definition['label'] ) || ! is_scalar( $definition['type'] ) ) {
-				continue;
-			}
-
-			$field_id = sanitize_key( $definition['id'] );
-			if ( '' === $field_id || $field_id !== (string) $definition['id'] ) {
-				continue;
-			}
-
-			if ( ! $this->is_compatible_adapter_type( $definition['type'], $field['type'] ) ) {
-				continue;
-			}
-
-			$label = $definition['label'];
-			if ( ! empty( $definition['sensitive'] ) ) {
-				$label .= ' - ' . __( 'may contain personal information', 'atshift-feed-builder' );
-			}
-			$options[ $adapter->get_id() . ':' . $field_id ] = $label;
-		}
-
-		return $options;
-	}
-
 	private function get_source_kind( $source ) {
 		$parts = explode( ':', $source, 2 );
 		if ( 2 === count( $parts ) && isset( $this->adapters[ $parts[0] ] ) ) {
-			return $this->is_manual_adapter( $parts[0] ) ? $parts[0] : 'adapter:' . $parts[0];
+			return $this->configuration->is_manual_adapter( $parts[0] ) ? $parts[0] : 'adapter:' . $parts[0];
 		}
 
 		return $source;
 	}
 
-	private function is_manual_adapter( $adapter_id ) {
-		return isset( $this->adapters[ $adapter_id ] ) && $this->adapters[ $adapter_id ] instanceof Atshift_Feed_Builder_Manual_Source_Adapter;
-	}
-
 	private function get_manual_field_label( $adapter_id ) {
-		if ( $this->is_manual_adapter( $adapter_id ) ) {
+		if ( $this->configuration->is_manual_adapter( $adapter_id ) ) {
 			try {
 				$label = (string) $this->adapters[ $adapter_id ]->get_manual_field_label();
 				return '' !== $label ? $label : __( 'Field name', 'atshift-feed-builder' );
@@ -691,7 +764,7 @@ class Atshift_Feed_Builder_Admin {
 	}
 
 	private function get_manual_field_description( $adapter_id ) {
-		if ( $this->is_manual_adapter( $adapter_id ) ) {
+		if ( $this->configuration->is_manual_adapter( $adapter_id ) ) {
 			try {
 				$description = (string) $this->adapters[ $adapter_id ]->get_manual_field_description();
 				return '' !== $description ? $description : __( 'Enter the field name used by the plugin.', 'atshift-feed-builder' );
@@ -701,35 +774,6 @@ class Atshift_Feed_Builder_Admin {
 		}
 
 		return __( 'Enter the field name used by the plugin.', 'atshift-feed-builder' );
-	}
-
-	private function get_adapter_label( $adapter ) {
-		try {
-			$label = (string) $adapter->get_label();
-			return '' !== $label ? $label : $adapter->get_id();
-		} catch ( Throwable $error ) {
-			return $adapter->get_id();
-		}
-	}
-
-	private function is_adapter_available( $adapter ) {
-		try {
-			return (bool) $adapter->is_available();
-		} catch ( Throwable $error ) {
-			return false;
-		}
-	}
-
-	private function is_compatible_adapter_type( $source_type, $target_type ) {
-		$compatible = array(
-			'string'   => array( 'string', 'number', 'boolean', 'url' ),
-			'url'      => array( 'string', 'url', 'image' ),
-			'html'     => array( 'string', 'html' ),
-			'datetime' => array( 'string', 'number' ),
-			'list'     => array( 'string', 'list' ),
-		);
-
-		return isset( $compatible[ $target_type ] ) && in_array( $source_type, $compatible[ $target_type ], true );
 	}
 
 	public function render_urls( $post ) {
@@ -822,11 +866,11 @@ class Atshift_Feed_Builder_Admin {
 		$raw_settings = isset( $_POST['atfb_settings'] ) && is_array( $_POST['atfb_settings'] ) ? wp_unslash( $_POST['atfb_settings'] ) : array();
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each mapping is allow-listed and sanitized by sanitize_mappings().
 		$raw_mappings = isset( $_POST['atfb_mappings'] ) && is_array( $_POST['atfb_mappings'] ) ? wp_unslash( $_POST['atfb_mappings'] ) : array();
-		$settings     = $this->sanitize_settings(
+		$settings     = $this->configuration->sanitize_settings(
 			$raw_settings,
 			'custom' === $mode ? null : Atshift_Feed_Builder_Plugin::get_standard_target_post_types( $target )
 		);
-		$mappings     = $this->sanitize_mappings( $format, $raw_mappings, Atshift_Feed_Builder_Plugin::get_mappings( $post_id, $format ) );
+		$mappings     = $this->configuration->sanitize_mappings( $format, $raw_mappings, Atshift_Feed_Builder_Plugin::get_mappings( $post_id, $format ) );
 		$settings['item_limit'] = 1;
 
 		$preview_feed = clone $feed;
@@ -878,7 +922,7 @@ class Atshift_Feed_Builder_Admin {
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values are allow-listed and sanitized by sanitize_settings().
 		$raw = isset( $_POST['atfb_settings'] ) && is_array( $_POST['atfb_settings'] ) ? wp_unslash( $_POST['atfb_settings'] ) : array();
-		$settings = $this->sanitize_settings(
+		$settings = $this->configuration->sanitize_settings(
 			$raw,
 			'custom' === $mode ? null : Atshift_Feed_Builder_Plugin::get_standard_target_post_types( $target )
 		);
@@ -910,68 +954,6 @@ class Atshift_Feed_Builder_Admin {
 				$this->saving = false;
 			}
 		}
-
-	private function sanitize_settings( $raw, $post_types_override = null ) {
-		$public_types = get_post_types( array( 'public' => true ), 'names' );
-		unset( $public_types['attachment'] );
-		$requested_types = is_array( $post_types_override ) ? $post_types_override : (array) ( $raw['post_types'] ?? array() );
-		$post_types   = array_values( array_intersect( array_map( 'sanitize_key', $requested_types ), $public_types ) );
-		$post_types   = empty( $post_types ) ? array( 'post' ) : $post_types;
-
-		$requested_authors = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $raw['authors'] ?? array() ) ) ) ) );
-		$authors           = empty( $requested_authors ) ? array() : array_map(
-			'intval',
-			get_users( array( 'include' => $requested_authors, 'fields' => 'ID' ) )
-		);
-
-		$taxonomy_terms     = array();
-		$object_taxonomies  = get_object_taxonomies( $post_types, 'names' );
-		$public_taxonomies  = get_taxonomies( array( 'public' => true ), 'names' );
-		$allowed_taxonomies = array_intersect( $object_taxonomies, $public_taxonomies );
-		foreach ( (array) ( $raw['taxonomy_terms'] ?? array() ) as $taxonomy => $term_ids ) {
-			$taxonomy = sanitize_key( $taxonomy );
-			if ( ! in_array( $taxonomy, $allowed_taxonomies, true ) ) {
-				continue;
-			}
-			$valid_terms = array();
-			foreach ( array_unique( array_map( 'absint', (array) $term_ids ) ) as $term_id ) {
-				if ( $term_id && term_exists( $term_id, $taxonomy ) ) {
-					$valid_terms[] = $term_id;
-				}
-			}
-			if ( ! empty( $valid_terms ) ) {
-				$taxonomy_terms[ $taxonomy ] = $valid_terms;
-			}
-		}
-
-		$meta_filters     = array();
-		$allowed_compares = array( '=', '!=', 'LIKE', 'EXISTS', 'NOT EXISTS' );
-		foreach ( array_slice( (array) ( $raw['meta_filters'] ?? array() ), 0, 5 ) as $filter ) {
-			if ( ! is_array( $filter ) ) {
-				continue;
-			}
-			$key     = sanitize_key( $filter['key'] ?? '' );
-			$compare = strtoupper( sanitize_text_field( $filter['compare'] ?? '=' ) );
-			if ( ! Atshift_Feed_Builder_Post_Meta_Adapter::is_allowed_key( $key ) || ! in_array( $compare, $allowed_compares, true ) ) {
-				continue;
-			}
-			$meta_filters[] = array(
-				'key'     => $key,
-				'compare' => $compare,
-				'value'   => in_array( $compare, array( 'EXISTS', 'NOT EXISTS' ), true ) ? '' : sanitize_text_field( $filter['value'] ?? '' ),
-			);
-		}
-
-		return array(
-			'post_types'     => $post_types,
-			'authors'        => $authors,
-			'taxonomy_terms' => $taxonomy_terms,
-			'meta_filters'   => $meta_filters,
-			'item_limit'     => max( 1, min( 100, absint( $raw['item_limit'] ?? 20 ) ) ),
-			'order_by'       => 'modified' === ( $raw['order_by'] ?? '' ) ? 'modified' : 'published',
-			'cache_ttl'      => max( 60, min( DAY_IN_SECONDS, absint( $raw['cache_ttl'] ?? 900 ) ) ),
-		);
-	}
 
 	private function release_standard_target( $post_id, $target ) {
 		$duplicates = get_posts(
@@ -1008,70 +990,7 @@ class Atshift_Feed_Builder_Admin {
 		$current  = Atshift_Feed_Builder_Plugin::get_mappings( $post_id, $format );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The caller verifies the feed nonce; each mapping is allow-listed and sanitized below.
 		$raw = isset( $_POST['atfb_mappings'] ) && is_array( $_POST['atfb_mappings'] ) ? wp_unslash( $_POST['atfb_mappings'] ) : array();
-		update_post_meta( $post_id, '_atfb_mappings', $this->sanitize_mappings( $format, $raw, $current ) );
-	}
-
-	private function sanitize_mappings( $format, $raw, $current ) {
-		$schema   = Atshift_Feed_Builder_Schema::get_fields( $format );
-		$defaults = Atshift_Feed_Builder_Schema::get_default_mappings( $format );
-		$mappings = array();
-		foreach ( $defaults as $key => $default ) {
-			$field  = $schema[ $key ];
-			$source = sanitize_text_field( $raw[ $key ]['source'] ?? $default['source'] );
-			$fixed  = sanitize_textarea_field( $raw[ $key ]['fixed'] ?? '' );
-
-			if ( ! $this->is_allowed_source( $source, $field, $current[ $key ]['source'] ?? '' ) ) {
-				$source = $default['source'];
-			}
-			if ( ! empty( $field['required'] ) && 'none' === $source ) {
-				$source = $default['source'];
-			}
-
-			$mappings[ $key ] = array( 'source' => $source, 'fixed' => $fixed );
-
-			if ( ! empty( $field['allow_fallback'] ) ) {
-				$fallback_source = sanitize_text_field( $raw[ $key ]['fallback_source'] ?? $default['fallback_source'] );
-				$fallback_fixed  = sanitize_textarea_field( $raw[ $key ]['fallback_fixed'] ?? '' );
-				if ( ! $this->is_allowed_source( $fallback_source, $field, $current[ $key ]['fallback_source'] ?? '' ) ) {
-					$fallback_source = $default['fallback_source'];
-				}
-				$mappings[ $key ]['fallback_source'] = $fallback_source;
-				$mappings[ $key ]['fallback_fixed']  = $fallback_fixed;
-			}
-		}
-
-		return $mappings;
-	}
-
-	private function is_allowed_source( $source, $field, $current_source ) {
-		if ( isset( $this->get_standard_source_options( $field )[ $source ] ) || in_array( $source, array( 'fixed', 'none' ), true ) ) {
-			return true;
-		}
-		if ( $source === $current_source && (bool) preg_match( '/^[a-z0-9_-]+:[a-z0-9_-]+$/', $source ) ) {
-			return true;
-		}
-
-		$parts = explode( ':', $source, 2 );
-		if ( 2 !== count( $parts ) || ! in_array( $parts[0], $field['adapters'], true ) || ! isset( $this->adapters[ $parts[0] ] ) ) {
-			return false;
-		}
-
-		if ( $this->is_manual_adapter( $parts[0] ) ) {
-			if ( ! $this->is_adapter_available( $this->adapters[ $parts[0] ] ) ) {
-				return false;
-			}
-			try {
-				return (bool) $this->adapters[ $parts[0] ]->is_allowed_key( $parts[1] );
-			} catch ( Throwable $error ) {
-				return false;
-			}
-		}
-
-		if ( isset( $this->get_adapter_field_options( $this->adapters[ $parts[0] ], $field )[ $source ] ) ) {
-			return true;
-		}
-
-		return false;
+		update_post_meta( $post_id, '_atfb_mappings', $this->configuration->sanitize_mappings( $format, $raw, $current ) );
 	}
 
 	public function enqueue_assets() {
